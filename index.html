@@ -85,7 +85,7 @@ button{font:inherit;cursor:pointer}
     <p class="invite">ĐẾN DỰ HÔN LỄ CÙNG GIA ĐÌNH CHÚNG TÔI</p>
     <p class="poem" id="poem"></p>
     <div class="bigdate"><span id="bdL"></span><b id="bdD"></b><span id="bdR"></span></div>
-    <p class="sample">Tên, ngày giờ, địa điểm và ảnh đang là nội dung mẫu.</p>
+    <p class="sample"></p>
   </div>
 </section>
 
@@ -487,7 +487,7 @@ if (guest) { $('#guestName').textContent = guest; $('#envGuest').textContent = '
 
 /* Ngày lớn */
 const evs = CONFIG.events.map(e => ({ ...e, d: new Date(e.date) }));
-const d0 = evs[0].d;
+const d0 = evs[1].d;
 $('#bdL').textContent = WD[d0.getDay()]; $('#bdD').textContent = pad(d0.getDate());
 $('#bdR').textContent = `Tháng ${pad(d0.getMonth()+1)}\n${d0.getFullYear()}`;
 $('#cdLbl').textContent = 'Wedding ' + evs.map(e => pad(e.d.getDate())).join(' & ') + '.' + pad(d0.getMonth()+1) + '.' + d0.getFullYear();
@@ -599,7 +599,7 @@ const pool = () => wishes.length ? wishes : (CONFIG.sheetUrl ? [] : CONFIG.demoW
 function renderWishes(){
   const list = pool(), demo = !wishes.length && list.length;
   $('#wishes').innerHTML = list.length ? list.slice().reverse().map(w => `<div class="wish"><b>${esc(w.name)}</b><p>${esc(w.message)}</p></div>`).join('')
-    + (demo ? '<p class="sample">Đây là lời chúc mẫu để xem thử.</p>' : '')
+    + (demo ? '<p class="sample"></p>' : '')
     : '<p class="empty">Hãy là người đầu tiên gửi lời chúc!</p>';
 }
 function addWish(name, message){ wishes.push({ name, message }); store.set('tc_wishes', wishes.slice(-100)); renderWishes(); spawn({ name, message }, true); }
