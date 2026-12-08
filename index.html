@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thiệp cưới online</title>
+<meta name="claude:search" content="Thiệp cưới online một trang theo khổ điện thoại: bì thư có con dấu để mở, ảnh cô dâu chú rể, đếm ngược, lịch trình lễ cưới, album ảnh, xác nhận tham dự, hộp mừng cưới có mã QR, sổ lưu bút với lời chúc bay nổi, trình phát nhạc và hộp thoại vui khi rời trang. Tông trắng hồng, đỏ rượu vang và vàng nhạt, hoa rơi nhẹ và nhạc hộp. Còn gọi là wedding invitation, e-card cưới.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Be+Vietnam+Pro:wght@300;400;500&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+/* VOICE: dịu dàng, trang trọng, nhiều khoảng thở.
+   IDEA: một tấm thiệp giấy dày được mở ra từ bì thư niêm sáp.
+   PICTURE: ảnh cưới lớn trong khung vòm, con dấu sáp đỏ.
+   COLOUR and TYPE: nền trắng hồng, đỏ rượu vang, điểm vàng; Great Vibes cho tên, Cormorant cho tiêu đề, Be Vietnam Pro cho chữ.
+   LAYOUT: một cột khổ điện thoại 480px, giữa màn hình rộng là tấm thiệp trên nền vải. */
+:root{color-scheme:light dark;--bg:light-dark(#f3e6e3,#1d0d12);--card:light-dark(#fffaf8,#2a141b);--ink:light-dark(#3a2328,#f4e7e9);--soft:light-dark(#7d6166,#c9adb3);--wine:light-dark(#8c1c2e,#e48a98);--wineD:#8c1c2e;--gold:light-dark(#b08a52,#d9b67c);--line:light-dark(#ead7d3,#4a2a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.65 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.script{font-family:"Great Vibes",cursive;font-weight:400}
+.serif{font-family:"Cormorant Garamond",Georgia,serif}
+h2{font:500 clamp(32px,9vw,42px)/1.05 "Great Vibes",cursive;color:var(--wine);margin:0 0 8px;text-align:center}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.card{max-width:480px;margin:0 auto;background:var(--card);box-shadow:0 0 60px #0002;position:relative;overflow:hidden}
+.sec{padding:56px 28px;text-align:center;position:relative}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform .9s ease}.rv.in{opacity:1;transform:none}
+.divider{width:120px;height:18px;margin:14px auto;display:block;color:var(--gold)}
+.sample{font-size:13px;color:var(--soft);opacity:.8;margin:6px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<!-- ===== BÌ THƯ / ẢNH BÌA ===== -->
+<style>
+#env{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#a8303f,#5e0f1c 70%);transition:opacity 1s ease,visibility 1s}
+#env.open{opacity:0;visibility:hidden}
+.envIn{width:min(88vw,400px);text-align:center;color:#fbe9d8}
+.envPhoto{width:100%;aspect-ratio:4/5;border-radius:200px 200px 14px 14px;overflow:hidden;border:6px solid #fff3;box-shadow:0 20px 50px #0006}
+.envPhoto img{width:100%;height:100%;object-fit:cover;display:block}
+.envNames{font-size:clamp(34px,10vw,46px);line-height:1.15;margin:22px 0 4px;text-wrap:balance}
+.seal{width:92px;height:92px;border-radius:50%;border:0;margin:-60px auto 0;position:relative;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#d9445a,#7d1222 75%);color:#fbe0c4;box-shadow:0 8px 20px #0007,inset 0 -4px 10px #0005;animation:pulse 2.2s ease-in-out infinite}
+.seal span{font:400 34px/1 "Great Vibes",cursive}
+@keyframes pulse{50%{transform:scale(1.07)}}
+.envHint{font-size:14px;letter-spacing:.02em;opacity:.85;margin-top:14px}
+.envGuest{font:italic 500 19px/1.3 "Cormorant Garamond",serif;margin:0}
+</style>
+<div id="env" role="dialog" aria-label="Mở thiệp">
+  <div class="envIn">
+    <div class="envPhoto"><img id="envImg" alt="Ảnh cưới"></div>
+    <button class="seal" id="seal" aria-label="Mở thiệp"><span id="sealTxt">Q&amp;A</span></button>
+    <div class="envNames script" id="envNames"></div>
+    <p class="envGuest" id="envGuest"></p>
+    <div class="envHint">Chạm vào con dấu để mở thiệp ♪</div>
+  </div>
+</div>
+
+<main class="card" id="card">
+
+<!-- ===== MỞ ĐẦU ===== -->
+<style>
+.hero{padding:0}
+.hero .ph{width:100%;aspect-ratio:3/4;overflow:hidden;position:relative}
+.hero .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.hero .ph::after{content:"";position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(transparent,var(--card))}
+.heroTxt{margin-top:-90px;position:relative;padding:0 28px 48px}
+.heroTxt .lead{font:italic 500 20px/1.4 "Cormorant Garamond",serif;color:var(--soft);margin:0}
+.heroTxt .names{font-size:clamp(30px,10vw,50px);line-height:1.15;color:var(--wine);margin:6px 0;white-space:nowrap}
+.invite{font:500 13px/1.6 "Be Vietnam Pro";letter-spacing:.08em;color:var(--gold);margin:0}
+.guest{font:600 26px/1.25 "Cormorant Garamond",serif;color:var(--ink);margin:6px 0}
+.poem{font:italic 500 19px/1.6 "Cormorant Garamond",serif;color:var(--soft);max-width:34ch;margin:20px auto 0}
+.bigdate{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:26px;font-family:"Cormorant Garamond",serif;color:var(--wine)}
+.bigdate b{font-weight:600;font-size:46px;line-height:1}
+.bigdate span{white-space:pre-line;font-size:15px;line-height:1.3;padding:6px 14px;border-inline:1px solid var(--gold);text-transform:capitalize}
+</style>
+<section class="sec hero">
+  <div class="ph"><img id="heroImg" alt="Ảnh cưới"></div>
+  <div class="heroTxt rv">
+    <p class="lead">Chúng tôi sắp bước sang trang mới</p>
+    <div class="names script" id="heroNames"></div>
+    <p class="invite">TRÂN TRỌNG KÍNH MỜI</p>
+    <p class="guest" id="guestName">Quý khách</p>
+    <p class="invite">ĐẾN DỰ HÔN LỄ CÙNG GIA ĐÌNH CHÚNG TÔI</p>
+    <p class="poem" id="poem"></p>
+    <div class="bigdate"><span id="bdL"></span><b id="bdD"></b><span id="bdR"></span></div>
+    <p class="sample">Tên, ngày giờ, địa điểm và ảnh đang là nội dung mẫu.</p>
+  </div>
+</section>
+
+<!-- ===== CÔ DÂU CHÚ RỂ ===== -->
+<style>
+.couple{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:22px}
+.person img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:120px 120px 10px 10px;display:block;box-shadow:0 10px 26px #0002}
+.person small{display:block;margin-top:12px;font-size:13px;color:var(--gold);letter-spacing:.06em}
+.person b{display:block;font:600 19px/1.25 "Cormorant Garamond",serif;color:var(--ink)}
+.quote{font:italic 500 19px/1.5 "Cormorant Garamond",serif;color:var(--soft);margin:28px auto 0;max-width:30ch}
+</style>
+<section class="sec rv">
+  <h2>Cô dâu &amp; Chú rể</h2>
+  <svg class="divider" viewBox="0 0 120 18"><path d="M0 9h46M74 9h46" stroke="currentColor"/><path d="M60 2c4 5 4 9 0 14-4-5-4-9 0-14z" fill="currentColor"/></svg>
+  <div class="couple">
+    <div class="person"><img id="groomImg" alt="Chú rể"><small>CHÚ RỂ</small><b id="groomName"></b></div>
+    <div class="person"><img id="brideImg" alt="Cô dâu"><small>CÔ DÂU</small><b id="brideName"></b></div>
+  </div>
+  <p class="quote" id="quote"></p>
+</section>
+
+<!-- ===== ĐẾM NGƯỢC ===== -->
+<style>
+.cd{background:var(--wineD);color:#fbe9df}
+.cd h2{color:#fbe0c4}
+.cdGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+.cdGrid div{border:1px solid #fbe0c455;border-radius:12px;padding:14px 4px}
+.cdGrid b{display:block;font:600 34px/1 "Cormorant Garamond",serif;font-variant-numeric:tabular-nums}
+.cdGrid span{font-size:13px;opacity:.85}
+.cdLbl{font-size:14px;letter-spacing:.06em;opacity:.85;margin:0}
+</style>
+<section class="sec cd">
+  <h2>Save the Date</h2>
+  <p class="cdLbl" id="cdLbl"></p>
+  <div class="cdGrid" aria-live="polite">
+    <div><b id="cdD">0</b><span>ngày</span></div><div><b id="cdH">0</b><span>giờ</span></div>
+    <div><b id="cdM">0</b><span>phút</span></div><div><b id="cdS">0</b><span>giây</span></div>
+  </div>
+</section>
+
+<!-- ===== CHUYỆN TÌNH ===== -->
+<style>
+.love{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;margin:22px 0;align-items:end}
+.love img{width:100%;object-fit:cover;border-radius:10px;display:block}
+.love img:first-child{aspect-ratio:3/4}.love img:last-child{aspect-ratio:3/4;margin-bottom:-30px}
+.txt{font:italic 500 19px/1.6 "Cormorant Garamond",serif;color:var(--soft);max-width:34ch;margin:0 auto}
+</style>
+<section class="sec rv">
+  <h2>Mãi bên nhau</h2>
+  <p class="txt">Yêu không phải là nhìn nhau, mà là cùng nhau nhìn về một hướng. Cảm ơn những ngày bình thường đã cho chúng mình biết rằng hạnh phúc đơn giản chỉ là được ở cạnh nhau.</p>
+  <div class="love"><img id="l1" alt=""><img id="l2" alt=""></div>
+  <p class="txt" style="margin-top:40px">Trao nhau tất cả dịu dàng, để mình bên nhau thật lâu.</p>
+</section>
+
+<!-- ===== LỊCH TRÌNH ===== -->
+<style>
+.ev{border:1px solid var(--line);border-radius:18px;padding:26px 20px;margin-top:20px;background:light-dark(#fff,#331a22);text-align:center}
+.ev h3{font:600 22px/1.2 "Cormorant Garamond",serif;color:var(--wine);margin:0 0 12px;text-transform:uppercase;letter-spacing:.04em}
+.evTime{display:flex;justify-content:center;align-items:center;gap:14px;font-family:"Cormorant Garamond",serif}
+.evTime b{font-size:40px;line-height:1;color:var(--ink);font-weight:600;white-space:nowrap}
+.evTime span{border-inline-start:1px solid var(--gold);padding-inline-start:14px;text-align:start;font-size:16px;line-height:1.35;text-transform:capitalize}
+.evLunar{font-size:14px;color:var(--soft);margin:10px 0}
+.evPlace{font-weight:500;margin:12px 0 2px}.evAddr{font-size:15px;color:var(--soft);margin:0}
+.evNote{font-size:14px;color:var(--gold);margin:8px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 22px;border-radius:999px;border:1px solid var(--wine);color:var(--wine);background:transparent;text-decoration:none;font-size:15px;font-weight:400;margin-top:16px;transition:background .3s,color .3s}
+.btn:hover,.btn.solid{background:var(--wineD);color:#fff;border-color:var(--wineD)}
+</style>
+<section class="sec rv" id="lich">
+  <h2>Invitation</h2>
+  <p class="txt">Sự hiện diện của Quý khách là niềm vinh hạnh cho gia đình chúng tôi.</p>
+  <div id="events"></div>
+</section>
+
+<!-- ===== ALBUM ===== -->
+<style>
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:22px}
+.gal button{padding:0;border:0;background:none;border-radius:10px;overflow:hidden;aspect-ratio:3/4}
+.gal button:nth-child(3n+1){grid-column:span 2;aspect-ratio:4/3}
+.gal img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}
+.gal button:hover img{transform:scale(1.04)}
+.tag{font:italic 500 22px/1.3 "Cormorant Garamond",serif;color:var(--wine);margin:22px 0 0}
+</style>
+<section class="sec rv" id="album">
+  <h2>Album ảnh cưới</h2>
+  <p class="sample" style="margin:0">Chạm vào ảnh để xem lớn</p>
+  <div class="gal" id="gal"></div>
+  <p class="tag">Forever starts with us.</p>
+</section>
+
+<!-- ===== CÂU THƠ ===== -->
+<style>
+.verse{padding:0;position:relative;color:#fff}
+.verse img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.verse div{position:absolute;inset:auto 0 0;padding:90px 28px 40px;background:linear-gradient(transparent,#3a0b14d9)}
+.verse p{margin:0;font:italic 500 22px/1.45 "Cormorant Garamond",serif}
+.verse .script{font-size:34px;margin-top:10px;color:#fbe0c4}
+</style>
+<section class="sec verse rv">
+  <img id="v1" alt="">
+  <div><p>Anh chẳng cần cả thế giới, chỉ cần có em.</p><p class="script">Bình yên bên nhau · Hạnh phúc giản đơn</p></div>
+</section>
+
+<!-- ===== GIA ĐÌNH ===== -->
+<style>
+.fam{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:20px}
+.fam small{display:block;font-size:13px;color:var(--gold);letter-spacing:.06em;margin-bottom:6px}
+.fam p{margin:0;font:600 18px/1.5 "Cormorant Garamond",serif}
+.fam .addr{font:300 14px/1.5 "Be Vietnam Pro";color:var(--soft);margin-top:6px}
+</style>
+<section class="sec rv">
+  <h2>Gia đình hai bên</h2>
+  <div class="fam" id="fam"></div>
+</section>
+
+<!-- ===== HỒI ĐÁP + MỪNG CƯỚI + LƯU BÚT ===== -->
+<style>
+.rsvpBox{background:light-dark(#f8ebe8,#331a22);border-radius:22px;padding:30px 20px}
+.rsvpBox p{margin:0 0 4px}
+.wishes{margin-top:26px;display:grid;gap:12px;text-align:start;max-height:380px;overflow-y:auto;padding-inline-end:4px}
+.wish{background:light-dark(#fff,#2a141b);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.wish b{font-weight:500;color:var(--wine)}.wish p{margin:4px 0 0;font-size:15px;overflow-wrap:anywhere}
+.empty{color:var(--soft);font-size:15px;text-align:center}
+</style>
+<section class="sec rv" id="hoidap">
+  <div class="rsvpBox">
+    <h2>Hồi đáp</h2>
+    <p>Xác nhận tham dự giúp chúng tôi chuẩn bị chu đáo hơn.</p>
+    <button class="btn solid" data-open="mRsvp">Gửi xác nhận</button><br>
+    <button class="btn" data-open="mGift">🎁 QR gửi quà chúc phúc</button>
+  </div>
+  <h2 style="margin-top:44px">Sổ lưu bút</h2>
+  <button class="btn" data-open="mBook">Viết lưu bút</button>
+  <div class="wishes" id="wishes"></div>
+</section>
+
+<!-- ===== CẢM ƠN ===== -->
+<style>
+.end{padding-bottom:110px}
+.end .script.big{font-size:clamp(54px,16vw,72px);color:var(--wine);line-height:1}
+.end img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;max-width:260px;display:block;margin:22px auto;border:6px solid var(--line)}
+</style>
+<section class="sec end rv">
+  <div class="script big">Thank You</div>
+  <img id="endImg" alt="">
+  <p class="serif" style="font-size:20px;font-style:italic;margin:0">Trân trọng kính mời!</p>
+  <div class="script" id="endNames" style="font-size:32px;line-height:1.2;color:var(--wine);margin-top:8px"></div>
+  <button class="btn" id="closeCard">Đóng thiệp</button>
+</section>
+</main>
+
+<!-- ===== NÚT NỔI ===== -->
+<style>
+.fab{position:fixed;right:max(12px,calc(50% - 240px + 12px));bottom:84px;z-index:30;display:grid;gap:10px}
+.fab button{width:44px;height:44px;opacity:.92;border-radius:50%;border:0;background:var(--wineD);color:#fff;box-shadow:0 6px 16px #0004;display:grid;place-items:center}
+.fab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#music.on svg{animation:spin 4s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+#petals{position:fixed;inset:0;pointer-events:none;z-index:20;width:100%;height:100%}
+.fab button[aria-pressed=false]{opacity:.55}
+#music .eq{display:none}#music.on .eq{display:flex}#music.on .disc{display:none}
+.eq{gap:2px;align-items:flex-end;height:16px}.eq i{width:3px;background:currentColor;border-radius:2px;animation:eq .9s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}.eq i:nth-child(4){animation-delay:-.15s}
+@keyframes eq{0%,100%{height:4px}50%{height:16px}}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:70;background:var(--wineD);color:#fff;padding:8px 18px;border-radius:999px;font-size:14px;box-shadow:0 6px 18px #0004;max-width:90vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:fade .3s}
+/* lời chúc bay */
+.floatW{position:fixed;left:50%;transform:translateX(-50%);width:min(480px,100%);bottom:72px;height:34vh;pointer-events:none;z-index:25}
+.fw{position:absolute;bottom:0;max-width:70%;background:transparent;color:var(--ink);padding:6px 8px;font-size:15px;font-weight:400;line-height:1.45;text-shadow:0 0 3px var(--card),0 0 6px var(--card),0 0 10px var(--card),0 0 14px var(--card);animation:rise 6s linear forwards;overflow-wrap:anywhere;pointer-events:auto;touch-action:pan-y;user-select:none;cursor:grab}
+.fw b{color:var(--wine);font-weight:600}.fw.mine b{color:var(--gold)}.fw.gone{transition:translate .35s ease-in,opacity .35s;opacity:0!important}
+@keyframes rise{0%{opacity:0;transform:translateY(10px) scale(.9)}8%{opacity:1;transform:translateY(-10px) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-26vh)}}
+</style>
+<div class="floatW" id="floatW" aria-hidden="true"></div>
+<canvas id="petals"></canvas>
+<div class="fab">
+  <button id="music" aria-label="Bật nhạc" aria-pressed="false"><svg class="disc" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span class="eq"><i></i><i></i><i></i><i></i></span></button>
+  <button id="floatBtn" aria-label="Bật/tắt lời chúc bay" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></button>
+  <button data-open="mRsvp" aria-label="Xác nhận tham dự"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></button>
+  <button data-open="mGift" aria-label="Mừng cưới"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="1"/><path d="M12 9v12M3 13h18M12 9C10 4 6 5 7.5 7.5 8.5 9 12 9 12 9zM12 9c2-5 6-4 4.5-1.5C15.5 9 12 9 12 9z"/></svg></button>
+</div>
+
+<!-- ===== THANH LƯU BÚT KIỂU CHAT ===== -->
+<style>
+.chat{position:fixed;bottom:0;left:50%;transform:translate(-50%,110%);width:min(480px,100%);z-index:32;display:flex;gap:8px;align-items:center;padding:10px 12px;background:light-dark(#fffaf8e6,#2a141be6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);transition:transform .5s ease}
+.chat.show{transform:translate(-50%,0)}
+.chat button{flex:none;width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center}
+.chat svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.chatIn{flex:1;min-width:0;height:44px;border-radius:999px;border:1px solid var(--line);background:light-dark(#fff,#1d0d12);color:var(--ink);font:16px "Be Vietnam Pro";padding:0 16px}
+.chatIn::placeholder{color:var(--soft)}
+.chatSend{background:var(--wineD);color:#fff}.chatSend:disabled{opacity:.45}
+</style>
+<form class="chat" id="chat" autocomplete="off">
+  <input class="chatIn" id="chatIn" maxlength="500" placeholder="Gửi lời chúc tới cô dâu chú rể..." aria-label="Lời chúc">
+  <button type="submit" class="chatSend" id="chatSend" aria-label="Gửi lời chúc" disabled><svg viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg></button>
+</form>
+
+<!-- ===== HỘP THOẠI ===== -->
+<style>
+.modal{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:#1a050acc;padding:16px}
+.modal.show{display:grid;animation:fade .35s}@keyframes fade{from{opacity:0}}
+.box{width:min(440px,100%);max-height:92vh;overflow-y:auto;background:var(--card);border-radius:22px;padding:28px 22px;position:relative;text-align:center}
+.x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;font-size:26px;color:var(--soft)}
+.f{text-align:start;margin-top:16px}
+.f label.t{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+.f input[type=text],.f textarea,.f select{width:100%;font:16px "Be Vietnam Pro";padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:light-dark(#fff,#1d0d12);color:var(--ink)}
+.f textarea{min-height:96px;resize:vertical}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;font-size:15px;flex:1 1 auto}
+.opts input{accent-color:var(--wineD);width:18px;height:18px}
+.cnt{font-size:13px;color:var(--soft);text-align:end;margin-top:4px}
+.err{color:#c0392b;font-size:14px;min-height:20px;margin:8px 0 0}
+.ok{padding:20px 0}.ok .script{font-size:44px;color:var(--wine)}
+.bank{border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.bank .qr{width:190px;height:190px;margin:8px auto;background:#fff;border-radius:10px;padding:6px;display:grid;place-items:center}
+.bank .qr svg,.bank .qr img{width:100%;height:100%}
+.bank small{color:var(--gold);letter-spacing:.06em}.bank b{display:block;font-weight:500}
+.acc{font:600 20px "Cormorant Garamond",serif;letter-spacing:.04em}
+.mini{min-height:40px;padding:6px 16px;margin-top:8px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.lb{background:#000e;padding:0}
+.lbS{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;width:100%;height:100%;scrollbar-width:none}
+.lbS figure{flex:0 0 100%;scroll-snap-align:center;margin:0;display:grid;place-items:center;padding:56px 10px}
+.lbS img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+.lbN{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:#fff3;color:#fff;font-size:24px}
+.lb .x{color:#fff;z-index:2}
+.gen textarea{min-height:120px}.links{display:grid;gap:8px;margin-top:14px;text-align:start}
+.links div{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px}
+.links code{flex:1;overflow-wrap:anywhere}
+</style>
+
+<div class="modal" id="mRsvp" role="dialog" aria-modal="true" aria-labelledby="rT"><div class="box">
+  <button class="x" data-close aria-label="Đóng">×</button>
+  <div id="rForm">
+    <h2 id="rT">Xác nhận tham dự</h2>
+    <form id="fRsvp" novalidate>
+      <div class="f"><label class="t" for="rName">Họ và tên</label><input type="text" id="rName" autocomplete="name" placeholder="Tên của bạn"></div>
+      <div class="f"><label class="t">Bạn là khách của</label><div class="opts">
+        <label><input type="radio" name="side" value="Nhà gái">Nhà gái</label><label><input type="radio" name="side" value="Nhà trai">Nhà trai</label><label><input type="radio" name="side" value="Cả hai">Cả hai</label></div></div>
+      <div class="f"><label class="t">Bạn sẽ tham dự</label><div class="opts" id="rEvents"></div></div>
+      <div class="f"><label class="t" for="rNum">Số người tham dự</label><select id="rNum"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>Trên 5</option></select></div>
+      <div class="f"><label class="t" for="rMsg">Lời nhắn</label><textarea id="rMsg" maxlength="500" placeholder="Gửi đôi lời tới cô dâu chú rể"></textarea></div>
+      <p class="err" id="rErr"></p>
+      <button class="btn solid" type="submit">Gửi xác nhận</button>
+    </form>
+  </div>
+  <div class="ok" id="rOk" hidden><div class="script">Cảm ơn!</div><p>Chúng tôi đã nhận được xác nhận của quý khách.</p><button class="btn" data-close>Đóng</button></div>
+</div></div>
+
+<div class="modal" id="mGift" role="dialog" aria-modal="true" aria-label="Hộp mừng cưới"><div class="box">
+  <button class="x" data-close aria-label="Đóng">×</button>
+  <h2>Hộp mừng cưới</h2>
+  <p style="margin:0;color:var(--soft);font-size:15px">Quét mã bằng ứng dụng ngân hàng bất kỳ</p>
+  <div id="banks"></div>
+  <div class="f"><label class="t" for="gMsg">Gửi lời chúc</label><textarea id="gMsg" maxlength="500" placeholder="Gửi lời chúc..."></textarea></div>
+  <button class="btn solid" id="gSend">Gửi lời chúc</button>
+</div></div>
+
+<div class="modal" id="mBook" role="dialog" aria-modal="true" aria-label="Viết lưu bút"><div class="box">
+  <button class="x" data-close aria-label="Đóng">×</button>
+  <h2>Viết lưu bút</h2>
+  <div class="f"><label class="t" for="bName">Tên của bạn</label><input type="text" id="bName" maxlength="60"></div>
+  <div class="f"><label class="t" for="bMsg">Lời chúc</label><textarea id="bMsg" maxlength="500"></textarea><div class="cnt"><span id="bCnt">0</span>/500</div></div>
+  <p class="err" id="bErr"></p>
+  <div class="row"><button class="btn solid" id="bSend">Hoàn tất</button><button class="btn" data-close>Thoát</button></div>
+</div></div>
+
+<style>
+.fun .emo{font-size:64px;line-height:1;display:inline-block;animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-10px) rotate(6deg)}}
+.fun p{margin:6px 0 0}
+.ans{display:grid;gap:10px;margin-top:18px}.ans .btn{margin:0;width:100%}
+.ans .btn.no:hover{background:#6b5a5e;border-color:#6b5a5e}
+.lnk{border:0;background:none;color:var(--soft);text-decoration:underline;font-size:14px;min-height:44px;margin-top:8px;padding:0 10px}
+</style>
+<div class="modal" id="mLeave" role="dialog" aria-modal="true" aria-labelledby="lvT"><div class="box fun">
+  <div class="emo" id="lvEmo">🥺</div>
+  <h2 id="lvT">Ơ kìa, khoan đã!</h2>
+  <p id="lvTxt"></p>
+  <div class="ans" id="lvAns">
+    <button class="btn solid" data-ans="yes">🥳 Chắc chắn rồi, mình sẽ đến!</button>
+    <button class="btn no" data-ans="no">😢 Tiếc quá, mình bận mất rồi</button>
+    <button class="btn" data-ans="later">🤔 Để mình xem lịch đã nha</button>
+  </div>
+  <button class="lnk" id="leaveGo">Thôi, mình thoát đây 👋</button>
+</div></div>
+
+<div class="modal lb" id="mLb" role="dialog" aria-modal="true" aria-label="Xem ảnh">
+  <button class="x" data-close aria-label="Đóng">×</button>
+  <div class="lbS" id="lbS"></div>
+  <button class="lbN" id="lbP" style="left:10px" aria-label="Ảnh trước">‹</button>
+  <button class="lbN" id="lbX" style="right:10px" aria-label="Ảnh sau">›</button>
+</div>
+
+<div class="modal gen" id="mGen" role="dialog" aria-modal="true" aria-label="Tạo link thiệp mời"><div class="box">
+  <button class="x" data-close aria-label="Đóng">×</button>
+  <h2>Tạo link thiệp mời</h2>
+  <div class="f"><label class="t" for="gT">Danh xưng</label><select id="gT"></select></div>
+  <div class="f"><label class="t" for="gN">Tên khách</label><input type="text" id="gN" placeholder="Ví dụ: Minh"></div>
+  <div class="f"><label class="t" for="gM">Hoặc nhiều khách (mỗi dòng một người, có danh xưng)</label><textarea id="gM" placeholder="Anh Tuấn&#10;Chị Hoa&#10;Gia đình Bác Lâm"></textarea></div>
+  <button class="btn solid" id="gGo">Tạo link</button>
+  <div class="links" id="gOut"></div>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+/* ================= CẤU HÌNH — sửa nội dung ở đây ================= */
+const CONFIG = {
+  groom: "Nguyễn Đình Ngọc", groomShort: "Đình Ngọc",
+  bride: "Nguyễn Thị Thu Hà", brideShort: "Thu Hà",
+  poem: "Hạnh phúc là những điều bình dị mỗi ngày — một bữa cơm chung, một lời hỏi han, và bàn tay nắm lấy nhau đi hết cuộc đời.",
+  quote: "Đi qua bao nhiêu nẻo đường, em là niềm vui bình yên nhất của anh.",
+  events: [
+    { key:"gai", title:"Tiệc cưới nhà gái", date:"2027-01-02T17:00", arrive:"Đón khách từ 16:00",
+      lunar:"Tức ngày 25 tháng 11 năm Bính Ngọ", place:"Tư gia nhà gái",
+      addr:"Thụy Lôi 3, Thư Lâm, Hà Nội", map:"https://maps.app.goo.gl/x5VfybsWQFbBMfiG7?g_st=ic" },
+    { key:"trai", title:"Lễ thành hôn nhà trai", date:"2027-01-03T10:00", arrive:"Đón khách từ 09:30",
+      lunar:"Tức ngày 26 tháng 11 năm Bính Ngọ", place:"Khu sinh thái Đền Sái",
+      addr:"Thụy Lôi 2, Thư Lâm, Hà Nội", map:"https://maps.app.goo.gl/KPq6m1dR94MpqVot6?g_st=ic" }
+  ],
+  family: [
+    { side:"NHÀ TRAI", dad:"Ông Nguyễn Đình Đồng", mom:"Bà Trương Thị Thuận", addr:"Thụy Lôi 2, Thư Lâm, Hà Nội" },
+    { side:"NHÀ GÁI", dad:"Ông Nguyễn Thạch Hiệp", mom:"Bà Ngô Thị Tuyết", addr:"Thụy Lôi 3, Thư Lâm, Hà Nội" }
+  ],
+  /* BIN ngân hàng (VietQR): Techcombank 970407, Vietcombank 970436, MB 970422, VPBank 970432, ACB 970416, BIDV 970418, VietinBank 970415, TPBank 970423 */
+  banks: [
+    { who:"CÔ DÂU", bank:"Vietcombank", bin:"970436", acc:"1043797173", name:"NGUYEN THI THU HA" },
+    { who:"CHÚ RỂ", bank:"Techcombank", bin:"970407", acc:"19036550208011", name:"NGUYEN DINH NGOC" }
+  ],
+  /* Đường dẫn ảnh, ví dụ "images/cover.jpg". Để trống = ảnh mẫu. */
+  photos: { 
+		cover:"", // ảnh trên bì thư (dọc 4:5)
+		hero:"",  // ảnh lớn đầu thiệp (dọc 3:4)
+		groom:"", // chân dung chú rể (dọc 3:4)
+		bride:"", // chân dung cô dâu (dọc 3:4)
+		love1:"", // mục "Mãi bên nhau"
+		love2:"", // mục "Mãi bên nhau"
+		verse:"", // ảnh nền câu thơ (dọc 4:5)
+		end:"",   // ảnh tròn cuối thiệp (vuông)
+        gallery:["","","","","","","","",""] // album, thêm bao nhiêu cũng được
+		}, 
+  /* Danh sách nhạc: { title:"Tên bài", src:"music/bai1.mp3" }. Nhạc hộp tích hợp được thêm sau nếu builtinMusic = true */
+	playlist: [
+	   { title: "Beautiful In White", src: "music/Beautiful_In_White.mp3" }
+	],
+  builtinMusic: false,
+  /* Lời chúc mẫu: chỉ hiện khi chưa cấu hình sheetUrl và chưa có lời chúc thật */
+  demoWishes: [
+    { name:"chị Hạnh", message:"Chúc hai bạn trăm năm hạnh phúc, sớm có thiên thần nhỏ nhé!" },
+    { name:"Bác Tân", message:"Chúc các cháu thuận vợ thuận chồng, tát biển Đông cũng cạn." }
+  ],
+  sheetUrl: "",     /* URL Google Apps Script để lưu xác nhận + lưu bút */
+  titles: ["Anh","Chị","Anh Chị","Em","Bạn","Ông","Bà","Bác","Cô","Chú","Dì","Gia đình","Thầy","Cô giáo"]
+};
+/* ================================================================ */
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = { get(k,d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d }catch{ return d } }, set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch{} } };
+const WD = ["chủ nhật","thứ hai","thứ ba","thứ tư","thứ năm","thứ sáu","thứ bảy"];
+const pad = n => String(n).padStart(2,'0');
+
+/* Ảnh mẫu (SVG) khi chưa có ảnh thật */
+const HUES = [[350,30],[20,40],[330,25],[10,35],[340,20],[30,30]];
+function ph(label, i=0, w=600, h=800){
+  const [a,b] = HUES[i % HUES.length];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${a} 45% 82%)"/><stop offset="1" stop-color="hsl(${b} 40% 62%)"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><g fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3"><circle cx="${w/2-38}" cy="${h/2-70}" r="34"/><circle cx="${w/2+38}" cy="${h/2-62}" r="30"/><path d="M${w/2-110} ${h/2+90}q72-120 144 0M${w/2-30} ${h/2+90}q68-110 136 0"/></g><path d="M${w/2} ${h/2+140}c-14-16-34-10-34 8 0 18 34 34 34 34s34-16 34-34c0-18-20-24-34-8z" fill="#fff" fill-opacity=".8"/><text x="50%" y="70" text-anchor="middle" font-family="sans-serif" font-size="26" fill="#fff" fill-opacity=".9">${label}</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+const P = CONFIG.photos;
+const setImg = (id, src, label, i, w, h) => { const el = document.getElementById(id); el.src = src || ph(label, i, w, h); };
+setImg('envImg', P.cover, 'Ảnh bìa', 0);
+setImg('heroImg', P.hero, 'Ảnh chính', 1);
+setImg('groomImg', P.groom, 'Chú rể', 2);
+setImg('brideImg', P.bride, 'Cô dâu', 3);
+setImg('l1', P.love1, 'Ảnh 1', 4); setImg('l2', P.love2, 'Ảnh 2', 5);
+setImg('v1', P.verse, 'Ảnh câu thơ', 1, 600, 750);
+setImg('endImg', P.end, 'Ảnh kết', 2, 600, 600);
+
+/* Nội dung chữ */
+const both = `${CONFIG.groomShort} & ${CONFIG.brideShort}`;
+$('#envNames').textContent = both; $('#heroNames').textContent = both; $('#endNames').textContent = both;
+const initial = s => s.trim().split(/\s+/).pop()[0]; /* chữ cái đầu của tên (từ cuối) */
+$('#sealTxt').textContent = initial(CONFIG.groomShort) + '&' + initial(CONFIG.brideShort);
+/* Tên ở ảnh chính luôn nằm trên một dòng: tự thu nhỏ chữ cho vừa */
+function fitNames(){
+  const el = $('#heroNames'); el.style.fontSize = '';
+  let f = parseFloat(getComputedStyle(el).fontSize);
+  while (el.scrollWidth > el.clientWidth && f > 18) { f -= 1; el.style.fontSize = f + 'px'; }
+}
+fitNames(); addEventListener('resize', fitNames);
+try { document.fonts.ready.then(fitNames); } catch {}
+$('#groomName').textContent = CONFIG.groom; $('#brideName').textContent = CONFIG.bride;
+$('#poem').textContent = CONFIG.poem; $('#quote').textContent = CONFIG.quote;
+document.title = `Thiệp cưới ${both}`;
+
+/* Tên khách mời từ link: ?g=Anh%20Minh */
+let guest = '';
+try { guest = new URLSearchParams(location.search).get('g') || ''; } catch {}
+guest = guest.trim().slice(0, 80);
+if (guest) { $('#guestName').textContent = guest; $('#envGuest').textContent = 'Kính gửi: ' + guest; $('#rName').value = guest.replace(new RegExp('^(' + CONFIG.titles.join('|') + ')\\s+', 'i'), ''); }
+
+/* Ngày lớn */
+const evs = CONFIG.events.map(e => ({ ...e, d: new Date(e.date) }));
+const d0 = evs[0].d;
+$('#bdL').textContent = WD[d0.getDay()]; $('#bdD').textContent = pad(d0.getDate());
+$('#bdR').textContent = `Tháng ${pad(d0.getMonth()+1)}\n${d0.getFullYear()}`;
+$('#cdLbl').textContent = 'Wedding ' + evs.map(e => pad(e.d.getDate())).join(' & ') + '.' + pad(d0.getMonth()+1) + '.' + d0.getFullYear();
+
+/* Lịch trình */
+$('#events').innerHTML = evs.map(e => `<article class="ev">
+  <h3>${esc(e.title)}</h3>
+  <div class="evTime"><b>${pad(e.d.getHours())}:${pad(e.d.getMinutes())}</b><span>${WD[e.d.getDay()]}<br>${pad(e.d.getDate())}.${pad(e.d.getMonth()+1)}.${e.d.getFullYear()}</span></div>
+  <p class="evLunar">${esc(e.lunar)}</p>
+  <p class="evPlace">${esc(e.place)}</p><p class="evAddr">${esc(e.addr)}</p>
+  <p class="evNote">${esc(e.arrive)}</p>
+  <a class="btn" href="${esc(e.map)}" target="_blank" rel="noopener">📍 Xem chỉ đường</a>
+</article>`).join('');
+$('#rEvents').innerHTML = evs.map(e => `<label><input type="checkbox" name="ev" value="${esc(e.title)}">${esc(e.title)} (${pad(e.d.getDate())}.${pad(e.d.getMonth()+1)})</label>`).join('')
+  + `<label><input type="checkbox" name="ev" value="Không tham dự" id="rNo">Rất tiếc, tôi không thể tham dự</label>`;
+
+/* Gia đình */
+$('#fam').innerHTML = CONFIG.family.map(f => `<div><small>${esc(f.side)}</small><p>${esc(f.dad)}</p><p>${esc(f.mom)}</p><p class="addr">${esc(f.addr)}</p></div>`).join('');
+
+/* Đếm ngược */
+function tick(){
+  let s = Math.max(0, Math.floor((d0 - Date.now()) / 1000));
+  $('#cdD').textContent = Math.floor(s/86400); s %= 86400;
+  $('#cdH').textContent = pad(Math.floor(s/3600)); s %= 3600;
+  $('#cdM').textContent = pad(Math.floor(s/60)); $('#cdS').textContent = pad(s % 60);
+}
+tick(); setInterval(tick, 1000);
+
+/* Album + xem ảnh lớn */
+const galSrc = P.gallery.map((s, i) => s || ph('Album ' + (i+1), i));
+$('#gal').innerHTML = galSrc.map((s, i) => `<button data-i="${i}" aria-label="Xem ảnh ${i+1}"><img src="${esc(s)}" alt="" loading="lazy"></button>`).join('');
+$('#lbS').innerHTML = galSrc.map(s => `<figure><img src="${esc(s)}" alt=""></figure>`).join('');
+const lbS = $('#lbS');
+const lbGo = i => { const f = lbS.children[Math.max(0, Math.min(galSrc.length-1, i))]; lbS.scrollTo({ left: f.offsetLeft, behavior: 'smooth' }); };
+const lbIdx = () => Math.round(lbS.scrollLeft / lbS.clientWidth);
+$('#gal').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; open('mLb'); requestAnimationFrame(() => { lbS.scrollLeft = lbS.children[+b.dataset.i].offsetLeft; }); });
+$('#lbP').onclick = () => lbGo(lbIdx() - 1); $('#lbX').onclick = () => lbGo(lbIdx() + 1);
+
+/* Hộp thoại */
+let lastFocus = null;
+function open(id){ lastFocus = document.activeElement; const m = document.getElementById(id); m.classList.add('show'); m.querySelector('input,textarea,button')?.focus({ preventScroll: true }); }
+function close(m){ m.classList.remove('show'); lastFocus?.focus?.({ preventScroll: true }); }
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-open]'); if (o) { open(o.dataset.open); return; }
+  const c = e.target.closest('[data-close]'); if (c) { close(c.closest('.modal')); return; }
+  if (e.target.classList.contains('modal') && e.target.id !== 'mLeave') close(e.target);
+});
+document.addEventListener('keydown', e => {
+  const m = document.querySelector('.modal.show'); if (!m) return;
+  if (e.key === 'Escape' && m.id !== 'mLeave') close(m);
+  if (m.id === 'mLb' && e.key === 'ArrowLeft') lbGo(lbIdx() - 1);
+  if (m.id === 'mLb' && e.key === 'ArrowRight') lbGo(lbIdx() + 1);
+});
+
+/* Gửi dữ liệu về Google Sheet (nếu đã cấu hình) */
+async function send(type, data){
+  const row = { type, time: new Date().toLocaleString('vi-VN'), guestLink: guest, ...data };
+  const log = store.get('tc_sent', []); log.push(row); store.set('tc_sent', log);
+  if (!CONFIG.sheetUrl) return;
+  try { await fetch(CONFIG.sheetUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(row) }); } catch {}
+}
+
+/* Xác nhận tham dự */
+let rsvped = store.get('tc_rsvp', false);
+$('#rEvents').addEventListener('change', e => {
+  if (e.target.id === 'rNo' && e.target.checked) $('#rEvents').querySelectorAll('input:not(#rNo)').forEach(x => x.checked = false);
+  else if (e.target.checked) $('#rNo').checked = false;
+});
+$('#fRsvp').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#rName').value.trim(), side = document.querySelector('[name=side]:checked')?.value;
+  const ev = [...document.querySelectorAll('[name=ev]:checked')].map(x => x.value);
+  const err = !name ? 'Vui lòng nhập họ tên.' : !side ? 'Vui lòng chọn bạn là khách nhà nào.' : !ev.length ? 'Vui lòng chọn buổi tham dự.' : '';
+  $('#rErr').textContent = err; if (err) return;
+  send('rsvp', { name, side, events: ev.join(', '), people: $('#rNum').value, message: $('#rMsg').value.trim() });
+  if ($('#rMsg').value.trim()) addWish(name, $('#rMsg').value.trim());
+  rsvped = true; store.set('tc_rsvp', true);
+  $('#rForm').hidden = true; $('#rOk').hidden = false;
+});
+
+/* Mừng cưới — tạo mã VietQR */
+function tlv(id, v){ return id + pad(v.length) + v; }
+function crc16(s){ let c = 0xFFFF; for (let i = 0; i < s.length; i++){ c ^= s.charCodeAt(i) << 8; for (let j = 0; j < 8; j++) c = (c & 0x8000) ? ((c << 1) ^ 0x1021) & 0xFFFF : (c << 1) & 0xFFFF; } return c.toString(16).toUpperCase().padStart(4, '0'); }
+const ascii = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^\w ]/g, '').slice(0, 25);
+function vietqr(b){
+  const mai = tlv('00', 'A000000727') + tlv('01', tlv('00', b.bin) + tlv('01', b.acc)) + tlv('02', 'QRIBFTTA');
+  const p = tlv('00', '01') + tlv('01', '11') + tlv('38', mai) + tlv('53', '704') + tlv('58', 'VN') + tlv('62', tlv('08', ascii('Mung cuoi ' + both))) + '6304';
+  return p + crc16(p);
+}
+$('#banks').innerHTML = CONFIG.banks.map((b, i) => `<div class="bank"><small>${esc(b.who)}</small><div class="qr" id="qr${i}">QR</div>
+  <b>${esc(b.bank)}</b><div class="acc">${esc(b.acc)}</div><div style="font-size:14px">${esc(b.name)}</div>
+  <button class="btn mini" data-copy="${esc(b.acc)}">Sao chép</button></div>`).join('') + '<p class="sample"> </p>';
+CONFIG.banks.forEach((b, i) => { try { const q = qrcode(0, 'M'); q.addData(vietqr(b)); q.make(); document.getElementById('qr' + i).innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch {} });
+$('#banks').addEventListener('click', async e => {
+  const b = e.target.closest('[data-copy]'); if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Đã sao chép ✓'; } catch { b.textContent = b.dataset.copy; }
+  setTimeout(() => b.textContent = 'Sao chép', 2000);
+});
+$('#gSend').onclick = () => {
+  const m = $('#gMsg').value.trim(); if (!m) { $('#gMsg').focus(); return; }
+  const n = $('#rName').value.trim() || guest || 'Khách mời';
+  send('wish', { name: n, message: m }); addWish(n, m); $('#gMsg').value = ''; $('#gSend').textContent = 'Đã gửi ✓';
+  setTimeout(() => $('#gSend').textContent = 'Gửi lời chúc', 2000);
+};
+
+/* Lưu bút */
+let wishes = store.get('tc_wishes', []);
+const pool = () => wishes.length ? wishes : (CONFIG.sheetUrl ? [] : CONFIG.demoWishes);
+function renderWishes(){
+  const list = pool(), demo = !wishes.length && list.length;
+  $('#wishes').innerHTML = list.length ? list.slice().reverse().map(w => `<div class="wish"><b>${esc(w.name)}</b><p>${esc(w.message)}</p></div>`).join('')
+    + (demo ? '<p class="sample">Đây là lời chúc mẫu để xem thử.</p>' : '')
+    : '<p class="empty">Hãy là người đầu tiên gửi lời chúc!</p>';
+}
+function addWish(name, message){ wishes.push({ name, message }); store.set('tc_wishes', wishes.slice(-100)); renderWishes(); spawn({ name, message }, true); }
+
+/* Lời chúc bay nổi */
+const fl = $('#floatW'); let flOn = store.get('tc_float', true), flI = 0, flLast = 0;
+const trunc = (s, n) => s.length > n ? s.slice(0, n - 1) + '…' : s;
+function spawn(w, mine){
+  if (!flOn || !opened || (!mine && Date.now() - flLast < 2800)) return;
+  flLast = Date.now();
+  while (fl.children.length >= 3) fl.firstChild.remove();
+  const el = document.createElement('div'), b = document.createElement('b');
+  el.className = 'fw' + (mine ? ' mine' : ''); b.textContent = trunc(w.name, 24);
+  el.append(b, document.createTextNode(': ' + trunc(w.message, 80)));
+  el.style.left = (3 + Math.random() * 10) + '%';
+  fl.append(el); el.addEventListener('animationend', () => el.remove());
+  /* vuốt ngang để tắt lời chúc này */
+  let x0 = null, dx = 0;
+  el.addEventListener('pointerdown', e => { x0 = e.clientX; dx = 0; el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove', e => { if (x0 === null) return; dx = e.clientX - x0; el.style.translate = dx + 'px 0'; });
+  const end = () => { if (x0 === null) return; x0 = null;
+    if (Math.abs(dx) > 50) flOff(dx);
+    else el.style.translate = ''; };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  if (reduce) setTimeout(() => el.remove(), 6000);
+}
+setInterval(() => { const p = pool(); if (p.length && !document.hidden && !document.querySelector('.modal.show')) spawn(p[flI++ % p.length]); }, 3200);
+/* Vuốt ngang: tắt hẳn lời chúc bay (bật lại bằng nút bong bóng chat) */
+function flOff(dx){
+  if (!flOn) return;
+  [...fl.children].forEach(c => { c.classList.add('gone'); c.style.translate = (dx > 0 ? 120 : -120) + 'vw 0'; });
+  setTimeout(() => { flOn = false; store.set('tc_float', false); flUi(); fl.replaceChildren(); }, 360);
+  toast('Đã tắt lời chúc bay · bật lại bằng nút 💬');
+}
+let sw = null;
+document.addEventListener('touchstart', e => { sw = e.target.closest('.modal,.gal,.chat') ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+document.addEventListener('touchend', e => {
+  if (!sw || !opened || !fl.children.length) return;
+  const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y; sw = null;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2) flOff(dx);
+}, { passive: true });
+const flUi = () => { $('#floatBtn').setAttribute('aria-pressed', flOn); fl.hidden = !flOn; };
+$('#floatBtn').onclick = () => { flOn = !flOn; store.set('tc_float', flOn); flUi(); toast(flOn ? 'Đã bật lời chúc bay' : 'Đã tắt lời chúc bay'); };
+flUi();
+renderWishes();
+if (CONFIG.sheetUrl) fetch(CONFIG.sheetUrl + '?type=wishes').then(r => r.json()).then(list => { if (Array.isArray(list)) { wishes = list.map(w => ({ name: String(w.name||''), message: String(w.message||'') })); renderWishes(); } }).catch(() => {});
+/* Tên người gửi: lấy từ link mời, hoặc lần đầu gửi sẽ hỏi rồi nhớ lại */
+let myName = store.get('tc_name', '') || guest.replace(new RegExp('^(' + CONFIG.titles.join('|') + ')\\s+', 'i'), '') || '';
+$('#bName').value = myName;
+function postWish(n, m){ myName = n; store.set('tc_name', n); send('wish', { name: n, message: m }); addWish(n, m); }
+$('#chatIn').addEventListener('input', () => $('#chatSend').disabled = !$('#chatIn').value.trim());
+$('#chat').addEventListener('submit', e => {
+  e.preventDefault(); const m = $('#chatIn').value.trim(); if (!m) return;
+  if (!myName) { $('#bMsg').value = m; $('#bCnt').textContent = m.length; $('#bErr').textContent = 'Cho cô dâu chú rể biết tên bạn nhé!'; open('mBook'); $('#bName').focus(); return; }
+  postWish(myName, m); $('#chatIn').value = ''; $('#chatSend').disabled = true; $('#chatIn').blur();
+  if (!flOn) toast('Đã gửi lời chúc 💕');
+});
+$('#bMsg').addEventListener('input', () => $('#bCnt').textContent = $('#bMsg').value.length);
+$('#bSend').onclick = () => {
+  const n = $('#bName').value.trim(), m = $('#bMsg').value.trim();
+  $('#bErr').textContent = !n ? 'Vui lòng nhập tên.' : !m ? 'Vui lòng viết lời chúc.' : ''; if (!n || !m) return;
+  postWish(n, m); $('#bMsg').value = ''; $('#bCnt').textContent = 0; $('#chatIn').value = ''; $('#chatSend').disabled = true; close($('#mBook'));
+  if (!flOn) toast('Đã gửi lời chúc 💕');
+};
+
+/* Hộp thoại vui khi khách định thoát */
+let leaveShown = false, opened = false, lvTimer = null;
+const who = () => guest || 'Bạn';
+function leaveMode(m){
+  const L = {
+    ask:  ['🥺', 'Ơ kìa, khoan đã!', `${who()} định "lặn" mất mà chưa cho tụi mình biết có đến chung vui không à? Cô dâu chú rể đang hồi hộp ngóng câu trả lời đó!`],
+    yes:  ['🥳', 'Tuyệt vời quá!', 'Điền nhanh vài dòng để tụi mình giữ chỗ đẹp nhất cho bạn nha!'],
+    no:   ['🤗', 'Không sao đâu nè!', 'Tiếc ghê, nhưng gửi tụi mình một lời chúc nhé. Có tấm lòng là vui rồi!'],
+    later:['⏰', 'Okie, nhớ nha!', 'Xem lịch xong quay lại báo tụi mình trước ngày cưới nhé. Tụi mình chờ đó!'],
+    bye:  ['💕', 'Hẹn gặp bạn nhé!', `Cảm ơn ${who()} đã hồi đáp. Hẹn gặp ở đám cưới, nhớ mang theo nụ cười thật tươi nha!`]
+  }[m];
+  $('#lvEmo').textContent = L[0]; $('#lvT').textContent = L[1]; $('#lvTxt').textContent = L[2];
+  $('#lvAns').hidden = m !== 'ask';
+  $('#leaveGo').textContent = m === 'bye' ? 'Đóng thiệp 👋' : 'Thôi, mình thoát đây 👋';
+}
+function showLeave(force){
+  if (!opened || document.querySelector('.modal.show')) return false;
+  if (!force && leaveShown) return false;
+  leaveShown = true; leaveMode(rsvped ? 'bye' : 'ask'); open('mLeave'); return true;
+}
+document.addEventListener('mouseout', e => { if (!e.relatedTarget && e.clientY <= 0) showLeave(false); });
+try { if (window.top === window) { history.pushState({ tc: 1 }, ''); addEventListener('popstate', () => { if (showLeave(false)) history.pushState({ tc: 1 }, ''); else history.back(); }); } } catch {}
+$('#closeCard').onclick = () => showLeave(true);
+/* Đóng tab / tắt trình duyệt khi chưa xác nhận: trình duyệt hiện hộp hỏi "Rời khỏi trang?" */
+addEventListener('beforeunload', e => { if (opened && !rsvped) { e.preventDefault(); e.returnValue = ''; return ''; } });
+/* Điện thoại: khách thoát ra màn hình chính / app khác rồi quay lại → nhắc bằng hộp thoại vui */
+let awayAt = 0, backShown = false;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { awayAt = Date.now(); return; }
+  if (awayAt && Date.now() - awayAt > 3000 && !rsvped && !backShown && showLeave(true)) backShown = true;
+});
+$('#lvAns').addEventListener('click', e => {
+  const b = e.target.closest('[data-ans]'); if (!b) return; const a = b.dataset.ans;
+  leaveMode(a); clearTimeout(lvTimer);
+  lvTimer = setTimeout(() => {
+    close($('#mLeave'));
+    if (a === 'later') { setTimeout(() => leaveShown = false, 60000); return; }
+    if (a === 'no') { document.querySelectorAll('[name=ev]').forEach(x => x.checked = x.id === 'rNo'); }
+    open('mRsvp');
+  }, a === 'later' ? 1800 : 1300);
+});
+$('#leaveGo').onclick = () => { clearTimeout(lvTimer); close($('#mLeave')); try { if (window.top === window) { history.go(-2); window.close(); } } catch {} };
+
+/* Trình phát nhạc: file mp3 trong playlist + nhạc hộp tích hợp */
+const TUNES = [
+  { title:'Hộp nhạc tình yêu', bpm:96, loops:3, chords:[[60,64,67,72],[57,60,64,69],[53,57,60,65],[55,59,62,67]],
+    mel:[72,null,76,74,72,71,72,null,69,72,76,null,77,76,74,null,77,null,76,74,72,74,76,null,74,72,71,72,74,null,null,null] },
+  { title:'Bình yên bên nhau', bpm:80, loops:3, chords:[[53,57,60,65],[48,52,55,60],[50,53,57,62],[46,50,53,58]],
+    mel:[69,72,77,76,74,72,null,69,67,69,72,null,74,72,69,null,70,74,77,null,76,74,72,70,69,null,72,null,77,null,null,null] },
+  { title:'Ngày chung đôi', bpm:104, loops:3, chords:[[55,59,62,67],[52,55,59,64],[48,52,55,60],[50,54,57,62]],
+    mel:[71,74,79,null,78,76,74,null,76,79,83,null,81,79,76,null,72,76,79,81,79,76,74,72,74,78,81,null,79,null,null,null] }
+];
+const LIST = [...CONFIG.playlist, ...(CONFIG.builtinMusic || !CONFIG.playlist.length ? TUNES : [])];
+let cur = store.get('tc_track', 0) % LIST.length, vol = store.get('tc_vol', .7), playing = false;
+let audio = null, ctx = null, master = null, timer = null, step = 0, nextT = 0, fails = 0;
+const hz = m => 440 * 2 ** ((m - 69) / 12);
+function ensureCtx(){
+  ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+  if (!master) { master = ctx.createGain(); master.connect(ctx.destination); }
+  master.gain.value = vol; ctx.resume();
+}
+function bell(f, t, v){ const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + 1.8); o.connect(g).connect(master); o.start(t); o.stop(t + 1.9); }
+function sched(){
+  const T = LIST[cur], dt = 60 / T.bpm / 2, n = T.mel.length;
+  while (nextT < ctx.currentTime + .3) {
+    const ch = T.chords[Math.floor(step / 8) % T.chords.length];
+    bell(hz(ch[step % 4] - 12), nextT, .045);
+    if (step % 8 === 0) bell(hz(ch[0] - 12), nextT, .06);
+    const m = T.mel[step % n]; if (m) bell(hz(m), nextT, .08);
+    step++; nextT += dt;
+    if (step >= n * T.loops) { clearInterval(timer); timer = null; setTimeout(() => playing && go(1), (nextT - ctx.currentTime) * 1000 + 600); return; }
+  }
+}
+function halt(){ clearInterval(timer); timer = null; audio?.pause(); }
+function start(){
+  halt(); const T = LIST[cur];
+  try {
+    if (T.src) {
+      if (!audio) {
+        audio = new Audio();
+        audio.addEventListener('ended', () => go(1));
+        audio.addEventListener('playing', () => fails = 0);
+        audio.addEventListener('error', () => { if (!playing) return; toast('Không tải được bài “' + LIST[cur].title + '”'); if (++fails < LIST.length) go(1); else pause(); });
+      }
+      audio.src = T.src; audio.loop = LIST.length === 1; audio.volume = vol; audio.play().catch(() => {});
+    } else { ensureCtx(); step = 0; nextT = ctx.currentTime + .08; timer = setInterval(sched, 100); }
+    playing = true;
+  } catch {}
+  ui();
+}
+function pause(){ halt(); playing = false; ui(); }
+function go(d){ cur = (cur + d + LIST.length) % LIST.length; store.set('tc_track', cur); playing ? start() : ui(); }
+function ui(){
+  $('#music').classList.toggle('on', playing);
+  $('#music').setAttribute('aria-pressed', playing);
+  $('#music').setAttribute('aria-label', playing ? 'Tắt nhạc' : 'Bật nhạc');
+}
+$('#music').onclick = () => { playing ? pause() : start(); store.set('tc_music', playing); };
+let wasPlaying = false;
+document.addEventListener('visibilitychange', () => { if (document.hidden) { wasPlaying = playing; if (playing) pause(); } else if (wasPlaying) start(); });
+ui();
+
+/* Thông báo nhỏ */
+let toastT = null;
+function toast(msg){
+  document.querySelector('.toast')?.remove(); clearTimeout(toastT);
+  const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+  document.body.append(t); toastT = setTimeout(() => t.remove(), 2600);
+}
+
+/* Mở thiệp */
+$('#seal').onclick = () => { $('#env').classList.add('open'); opened = true; setTimeout(() => $('#chat').classList.add('show'), 900); if (store.get('tc_music', true)) start(); setTimeout(() => { const p = pool(); if (p.length) spawn(p[flI++ % p.length]); }, 1500); };
+
+/* Hiện dần khi cuộn */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
+document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+/* Cánh hoa rơi */
+const cv = $('#petals'), g2 = cv.getContext('2d');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let pets = [];
+function size(){ cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }
+size(); addEventListener('resize', size);
+const mk = top => ({ x: Math.random() * cv.width, y: top ? -20 : Math.random() * cv.height, r: (6 + Math.random() * 7) * devicePixelRatio, vy: (.4 + Math.random() * .8) * devicePixelRatio, sw: Math.random() * 6, a: Math.random() * 6, c: Math.random() < .5 ? '#e8a0ac' : '#f5c9cf' });
+if (!reduce) { pets = Array.from({ length: 18 }, () => mk(false)); (function loop(){
+  g2.clearRect(0, 0, cv.width, cv.height);
+  for (const p of pets) { p.y += p.vy; p.sw += .015; p.a += .01; p.x += Math.sin(p.sw) * .6 * devicePixelRatio;
+    if (p.y > cv.height + 20) Object.assign(p, mk(true));
+    g2.save(); g2.translate(p.x, p.y); g2.rotate(p.a); g2.globalAlpha = .75; g2.fillStyle = p.c;
+    g2.beginPath(); g2.ellipse(0, 0, p.r, p.r * .55, 0, 0, Math.PI * 2); g2.fill(); g2.restore(); }
+  requestAnimationFrame(loop);
+})(); }
+
+/* Trang tạo link: thêm #tao-link vào cuối địa chỉ */
+$('#gT').innerHTML = CONFIG.titles.map(t => `<option>${esc(t)}</option>`).join('');
+const base = () => location.href.split('#')[0].split('?')[0];
+$('#gGo').onclick = () => {
+  const list = $('#gM').value.split('\n').map(s => s.trim()).filter(Boolean);
+  if ($('#gN').value.trim()) list.unshift($('#gT').value + ' ' + $('#gN').value.trim());
+  $('#gOut').innerHTML = list.map(n => { const u = base() + '?g=' + encodeURIComponent(n); return `<div><code>${esc(n)}<br>${esc(u)}</code><button class="btn mini" data-link="${esc(u)}">Sao chép</button></div>`; }).join('') || '<p class="empty">Nhập ít nhất một tên.</p>';
+};
+$('#gOut').addEventListener('click', async e => { const b = e.target.closest('[data-link]'); if (!b) return; try { await navigator.clipboard.writeText(b.dataset.link); b.textContent = 'Đã chép ✓'; } catch { b.textContent = 'Chép tay'; } });
+function route(){ if (location.hash === '#tao-link') { $('#env').classList.add('open'); open('mGen'); } }
+route(); addEventListener('hashchange', route);
+}
+</script>
+</body>
+</html>

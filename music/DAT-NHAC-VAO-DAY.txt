@@ -1,0 +1,1 @@
+Đặt file nhạc .mp3 vào đây, rồi khai báo trong CONFIG.playlist của index.html.

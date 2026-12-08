@@ -1,0 +1,1 @@
+Đặt ảnh cưới vào đây (jpg/png/webp), rồi khai báo trong CONFIG.photos của index.html.
