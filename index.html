@@ -407,6 +407,7 @@ const CONFIG = {
     { side:"NHÀ TRAI", dad:"Ông Nguyễn Đình Đồng", mom:"Bà Trương Thị Thuận", addr:"Thụy Lôi 2, Thư Lâm, Hà Nội" },
     { side:"NHÀ GÁI", dad:"Ông Nguyễn Thạch Hiệp", mom:"Bà Ngô Thị Tuyết", addr:"Thụy Lôi 3, Thư Lâm, Hà Nội" }
   ],
+  qrMessage: "",
   /* BIN ngân hàng (VietQR): Techcombank 970407, Vietcombank 970436, MB 970422, VPBank 970432, ACB 970416, BIDV 970418, VietinBank 970415, TPBank 970423 */
   banks: [
     { who:"CÔ DÂU", bank:"Vietcombank", bin:"970436", acc:"1043797173", name:"NGUYEN THI THU HA" },
@@ -569,7 +570,7 @@ function crc16(s){ let c = 0xFFFF; for (let i = 0; i < s.length; i++){ c ^= s.ch
 const ascii = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^\w ]/g, '').slice(0, 25);
 function vietqr(b){
   const mai = tlv('00', 'A000000727') + tlv('01', tlv('00', b.bin) + tlv('01', b.acc)) + tlv('02', 'QRIBFTTA');
-  const p = tlv('00', '01') + tlv('01', '11') + tlv('38', mai) + tlv('53', '704') + tlv('58', 'VN') + tlv('62', tlv('08', ascii('Mung cuoi ' + both))) + '6304';
+  const p = tlv('00', '01') + tlv('01', '11') + tlv('38', mai) + tlv('53', '704') + tlv('58', 'VN') + (CONFIG.qrMessage ? tlv('62', tlv('08', ascii(CONFIG.qrMessage))) : '') + '6304';
   return p + crc16(p);
 }
 $('#banks').innerHTML = CONFIG.banks.map((b, i) => `<div class="bank"><small>${esc(b.who)}</small><div class="qr" id="qr${i}">QR</div>
