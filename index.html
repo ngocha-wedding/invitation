@@ -488,7 +488,7 @@ fitNames(); addEventListener('resize', fitNames);
 try { document.fonts.ready.then(fitNames); } catch {}
 $('#groomName').textContent = CONFIG.groom; $('#brideName').textContent = CONFIG.bride;
 $('#poem').textContent = CONFIG.poem; $('#quote').textContent = CONFIG.quote;
-document.title = `Ngoc Ha Wedding invitation`;
+document.title = `Thiệp cưới ${both}`;
 
 /* Tên khách mời từ link: ?g=Anh%20Minh */
 let guest = '';
@@ -512,8 +512,13 @@ $('#events').innerHTML = evs.map(e => `<article class="ev">
   <p class="evNote">${esc(e.arrive)}</p>
   <a class="btn" href="${esc(e.map)}" target="_blank" rel="noopener">📍 Xem chỉ đường</a>
 </article>`).join('');
-$('#rEvents').innerHTML = evs.map(e => `<label><input type="checkbox" name="ev" value="${esc(e.title)}">${esc(e.title)} (${pad(e.d.getDate())}.${pad(e.d.getMonth()+1)})</label>`).join('')
-  + `<label><input type="checkbox" name="ev" value="Không tham dự" id="rNo">Rất tiếc, tôi không thể tham dự</label>`;
+/* Lựa chọn tham dự: theo CONFIG.rsvpOptions, nếu trống thì lấy theo danh sách sự kiện */
+const RO = CONFIG.rsvpOptions && CONFIG.rsvpOptions.length ? CONFIG.rsvpOptions
+  : [{ group: '', items: evs.map(e => `${e.title} (${pad(e.d.getDate())}.${pad(e.d.getMonth()+1)})`) }];
+$('#rEvents').innerHTML = RO.map(g => (g.group ? `<div class="og">${esc(g.group)}</div>` : '')
+    + g.items.map(it => { const v = (g.group ? g.group + ' ' : '') + it;
+      return `<label><input type="checkbox" name="ev" value="${esc(v)}">${esc(it)}</label>`; }).join('')).join('')
+  + `<label class="no"><input type="checkbox" name="ev" value="Không tham dự" id="rNo">Rất tiếc, tôi không thể tham dự</label>`;
 
 /* Gia đình */
 $('#fam').innerHTML = CONFIG.family.map(f => `<div><small>${esc(f.side)}</small><p>${esc(f.dad)}</p><p>${esc(f.mom)}</p><p class="addr">${esc(f.addr)}</p></div>`).join('');
