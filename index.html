@@ -307,6 +307,9 @@ button{font:inherit;cursor:pointer}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .opts label{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;font-size:15px;flex:1 1 auto}
 .opts input{accent-color:var(--wineD);width:18px;height:18px}
+#rEvents{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+#rEvents .og{grid-column:1/-1;font-size:13px;font-weight:500;color:var(--gold);letter-spacing:.04em;margin-top:4px}
+#rEvents .no{grid-column:1/-1}
 .cnt{font-size:13px;color:var(--soft);text-align:end;margin-top:4px}
 .err{color:#c0392b;font-size:14px;min-height:20px;margin:8px 0 0}
 .ok{padding:20px 0}.ok .script{font-size:44px;color:var(--wine)}
@@ -422,6 +425,11 @@ const CONFIG = {
     { side:"NHÀ TRAI", dad:"Ông Nguyễn Đình Đồng", mom:"Bà Trương Thị Thuận", addr:"Thụy Lôi 2, Thư Lâm, Hà Nội" },
     { side:"NHÀ GÁI", dad:"Ông Nguyễn Thạch Hiệp", mom:"Bà Ngô Thị Tuyết", addr:"Thụy Lôi 3, Thư Lâm, Hà Nội" }
   ],
+  /* Các lựa chọn "Bạn sẽ tham dự" trong form xác nhận. Để [] thì tự lấy theo danh sách sự kiện */
+  rsvpOptions: [
+    { group: "Nhà gái", items: ["02.01", "03.01"] },
+    { group: "Nhà trai", items: ["02.01", "03.01"] }
+  ],
   qrMessage: "",
   /* BIN ngân hàng (VietQR): Techcombank 970407, Vietcombank 970436, MB 970422, VPBank 970432, ACB 970416, BIDV 970418, VietinBank 970415, TPBank 970423 */
   banks: [
@@ -498,7 +506,7 @@ if (guest) { $('#guestName').textContent = guest; $('#envGuest').textContent = '
 
 /* Ngày lớn */
 const evs = CONFIG.events.map(e => ({ ...e, d: new Date(e.date) }));
-const d0 = evs[1].d;
+const d0 = evs[0].d;
 $('#bdL').textContent = WD[d0.getDay()]; $('#bdD').textContent = pad(d0.getDate());
 $('#bdR').textContent = `Tháng ${pad(d0.getMonth()+1)}\n${d0.getFullYear()}`;
 $('#cdLbl').textContent = 'Wedding ' + evs.map(e => pad(e.d.getDate())).join(' & ') + '.' + pad(d0.getMonth()+1) + '.' + d0.getFullYear();
